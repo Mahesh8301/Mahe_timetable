@@ -4,10 +4,10 @@
 // your schedule, because your Firestore rules (step 3) block that.
 
 export const firebaseConfig = {
-  apiKey: "PASTE_API_KEY",
-  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-  projectId: "PASTE_PROJECT_ID",
-  storageBucket: "PASTE_PROJECT_ID.firebasestorage.app",
-  messagingSenderId: "PASTE_SENDER_ID",
-  appId: "PASTE_APP_ID"
+  apiKey: "AIzaSyCZ-qOclwrmPHKpRfLDAF44ZaLNWvWWznA",
+  authDomain: "mahesh-timetable.firebaseapp.com",
+  projectId: "mahesh-timetable",
+  storageBucket: "mahesh-timetable.firebasestorage.app",
+  messagingSenderId: "867154373456",
+  appId: "1:867154373456:web:4c7ac3c4800059a4b59a55"
 };
