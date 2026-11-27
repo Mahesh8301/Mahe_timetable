@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /changes/{changeId} {
+      // Anyone with the app link can view your schedule changes.
+      // To make them private too, replace `true` with the same check as the write line.
+      allow read: if true;
+
+      // Only your account can add, edit or undo changes.
+      // Replace PASTE_YOUR_UID_HERE with your User UID (SETUP guide, steps 2 and 3).
+      allow write: if request.auth != null
+                   && request.auth.uid == "PASTE_YOUR_UID_HERE";
+    }
+  }
+}

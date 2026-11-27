@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Term VI Timetable — Thummala Mahesh</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141416" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Timetable">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#f6f5f2;--card:#fff;--ink:#1d1d1f;--muted:#6b6b70;--line:#e4e2dc;--empty:#faf9f7;--warn:#b4541a;--warnbg:#fdf1e7}
+  @media (prefers-color-scheme: dark){:root{--bg:#141416;--card:#1d1d20;--ink:#ececee;--muted:#9a9aa2;--line:#2e2e33;--empty:#18181b;--warn:#f0a36b;--warnbg:#2c2018}}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45}
+  .wrap{max-width:1200px;margin:0 auto;padding:28px 20px 56px}
+  header h1{margin:0;font-size:24px;font-weight:700;letter-spacing:-.01em}
+  header p{margin:4px 0 0;color:var(--muted)}
+  .tabs{display:flex;gap:6px;margin:22px 0 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .tabs button{border:0;background:none;font:inherit;font-weight:600;color:var(--muted);padding:10px 14px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+  .tabs button.on{color:var(--ink);border-color:var(--ink)}
+  .view{display:none;padding-top:18px}.view.on{display:block}
+  .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .nav{display:flex;align-items:center;gap:8px}
+  .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:500;padding:7px 12px;border-radius:8px;cursor:pointer}
+  .btn:disabled{opacity:.35;cursor:default}
+  .wk{font-weight:700;font-size:16px;min-width:200px;text-align:center}
+  select.btn{padding:7px 8px}
+  .seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px}
+  .seg button{border:0;background:none;font:inherit;font-weight:500;color:var(--muted);padding:7px 14px;border-radius:7px;cursor:pointer}
+  .seg button.on{background:var(--ink);color:var(--bg)}
+  .banner{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-weight:500}
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .st{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px}
+  .st b{font-size:18px;display:block}.st span{font-size:11.5px;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:92px repeat(6,1fr);background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .grid>div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:78px;padding:6px}
+  .grid>div:nth-child(7n){border-right:0}
+  .hd{font-weight:600;font-size:12px;min-height:auto!important;padding:10px 8px!important}
+  .hd small{display:block;color:var(--muted);font-weight:400}
+  .day{font-weight:600;display:flex;flex-direction:column;justify-content:center;padding-left:12px!important}
+  .day small{color:var(--muted);font-weight:400;font-size:11px}
+  .day.today{box-shadow:inset 3px 0 0 var(--ink)}
+  .cell{background:var(--empty)}
+  .off{background:var(--empty);color:var(--muted);font-size:11px;display:flex;align-items:center;justify-content:center;text-align:center}
+  .cls{border-radius:8px;padding:7px 8px;border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 14%,var(--card));cursor:pointer}
+  .cls b{display:block;font-size:12.5px;font-weight:600;line-height:1.25}
+  .cls span{display:block;font-size:11px;color:var(--muted);margin-top:3px}
+  .cls i{display:block;font-style:normal;font-size:11px;margin-top:3px}
+  .tag{display:inline-block;font-size:10px;font-weight:600;padding:1px 6px;border-radius:99px;margin-top:4px;background:color-mix(in srgb,var(--c) 25%,transparent)}
+  .note{color:var(--muted);font-size:12px;margin-top:10px}
+  h2{font-size:16px;margin:28px 0 12px}
+  .courses{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
+  .cc{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:12px;padding:14px 16px}
+  .cc h3{margin:0;font-size:15px}
+  .cc .meta{color:var(--muted);font-size:12px;margin-top:3px}
+  .cc .k{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:12px 0 5px}
+  .ev{display:flex;flex-direction:column;gap:4px}
+  .evr{display:grid;grid-template-columns:1fr 44px;gap:8px;align-items:center;font-size:12.5px}
+  .evb{grid-column:1/3;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+  .evb>div{height:100%;background:var(--c)}
+  .cc ol,.cc ul{margin:0;padding-left:18px;font-size:12.5px}
+  .cc li{margin:2px 0}
+  .cc .flag{background:var(--warnbg);color:var(--warn);font-size:12px;border-radius:8px;padding:6px 9px;margin-top:10px}
+  details summary{cursor:pointer;font-size:12.5px;font-weight:600;margin-top:10px}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13px}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:11.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+  td .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:7px}
+  .dates{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+  .dt{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .dt b{display:block;font-size:12px;color:var(--muted);font-weight:500}.dt span{font-weight:600}
+  .cls.cx{opacity:.5}.cls.cx b{text-decoration:line-through}
+  .cls.mv{border-left-style:dashed}
+  .chip{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:99px;margin-top:4px;background:var(--ink);color:var(--bg)}
+  .btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .btn.danger{color:#c0392b}
+  .sync{font-size:12px;color:var(--muted)}
+  .lnk{border:0;background:none;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer;padding:0}
+  .sync.bad{color:var(--warn)}
+  header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  #installbtn{display:none}
+  .chg{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .chg .r{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);border-left:4px solid var(--c)}
+  .chg .r:last-child{border-bottom:0}
+  .chg .r small{display:block;color:var(--muted)}
+  .chg .empty{padding:14px;color:var(--muted);font-size:13px}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+  .modal.on{display:flex}
+  .dlg{background:var(--card);color:var(--ink);border-radius:14px;max-width:440px;width:100%;padding:18px 20px;max-height:92vh;overflow:auto;border-top:5px solid var(--c,var(--ink))}
+  .dlg h3{margin:0 0 2px;font-size:17px}
+  .dlg .sub{color:var(--muted);font-size:13px;margin-bottom:12px}
+  .dlg label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:10px 0 4px}
+  .dlg input,.dlg select{width:100%;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+  .dlg .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .dlg .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:16px}
+  .dlg .opts{display:flex;gap:6px;flex-wrap:wrap}
+  .dlg .err{color:#c0392b;font-size:12.5px;margin-top:8px;min-height:1em}
+  .list{display:none}
+  @media (max-width:820px){
+    .grid{display:none}.list{display:block}
+    .lday{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+    .lday h3{margin:0;padding:10px 14px;font-size:14px;border-bottom:1px solid var(--line)}
+    .litem{display:flex;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line)}
+    .litem:last-child{border-bottom:0}
+    .litem .t{width:88px;flex:none;font-size:12px;color:var(--muted);font-weight:500}
+    .litem .cls{flex:1}
+    .free{padding:10px 14px;color:var(--muted);font-size:13px}
+    .courses{grid-template-columns:1fr}
+    table{font-size:12px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+    <h1>My Term VI Timetable</h1>
+    <p>Thummala Mahesh · MBA 62nd Batch, IIM Calcutta · 8 courses · 18 credits · 30 Nov 2026 – 26 Feb 2027</p>
+    </div>
+    <button class="btn" id="installbtn">Install app</button>
+  </header>
+
+  <div class="tabs" id="tabs">
+    <button data-t="week">Week by week</button>
+    <button data-t="typical">Typical week</button>
+    <button data-t="courses">Courses</button>
+    <button data-t="assess">Exams &amp; assessments</button>
+  </div>
+
+  <!-- WEEK BY WEEK -->
+  <section class="view" id="v-week">
+    <div class="bar">
+      <div class="nav">
+        <button class="btn" id="prev">‹</button>
+        <div class="wk" id="wklabel"></div>
+        <button class="btn" id="next">›</button>
+      </div>
+      <div class="nav">
+        <select class="btn" id="wksel"></select>
+        <button class="btn" id="thisweek">This week</button>
+        <button class="btn pri" id="addbtn">+ Add class</button>
+      </div>
+    </div>
+    <div id="wkbanner"></div>
+    <div class="stats" id="wkstats"></div>
+    <div class="grid" id="wkgrid"></div>
+    <div class="list" id="wklist"></div>
+    <p class="note">Tap any class to reschedule, cancel or change its room. Use <b>+ Add class</b> for make-up or extra sessions. Product Management only meets on its 5 visit dates; every other course runs weekly in its half of the term.</p>
+    <h2 style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap">Schedule changes <span class="sync" id="sync">Connecting…</span></h2>
+    <div class="chg" id="chglist"></div>
+  </section>
+
+  <!-- TYPICAL WEEK -->
+  <section class="view" id="v-typical">
+    <div class="bar">
+      <div class="seg" id="seg">
+        <button data-v="pre">Pre-Mid Term</button>
+        <button data-v="post">Post-Mid Term</button>
+      </div>
+      <div class="note" style="margin:0">Assumes a Product Management visit that week. PM meets Thu &amp; Fri only on visit weeks.</div>
+    </div>
+    <div class="grid" id="tygrid"></div>
+    <div class="list" id="tylist"></div>
+  </section>
+
+  <!-- COURSES -->
+  <section class="view" id="v-courses">
+    <div class="courses" id="courses"></div>
+  </section>
+
+  <!-- ASSESSMENTS -->
+  <section class="view" id="v-assess">
+    <h2 style="margin-top:4px">Where the exams fall</h2>
+    <table>
+      <thead><tr><th>Course</th><th>Mid-term week (4–8 Jan)</th><th>End-term week (22–26 Feb)</th><th>Other graded work</th></tr></thead>
+      <tbody id="assessrows"></tbody>
+    </table>
+    <p class="note">From the course outlines. Cybersecurity is a pre-mid course, so its final exam is held in mid-term week.</p>
+    <h2>Key dates</h2>
+    <div class="dates">
+      <div class="dt"><b>Pre-Mid Term classes</b><span>30 Nov – 3 Jan</span></div>
+      <div class="dt"><b>Mid Term exams</b><span>4 – 8 Jan</span></div>
+      <div class="dt"><b>Post-Mid Term classes</b><span>11 Jan – 21 Feb</span></div>
+      <div class="dt"><b>Final Placements (no classes)</b><span>5 – 12 Feb</span></div>
+      <div class="dt"><b>End Term exams</b><span>22 – 26 Feb</span></div>
+      <div class="dt"><b>Product Management visits</b><span>10–11 Dec · 17–18 Dec · 14–15 Jan · 21–22 Jan · 28–29 Jan</span></div>
+      <div class="dt"><b>PM group project</b><span>29 Jan (sessions 19–20)</span></div>
+    </div>
+  </section>
+</div>
+
+<div class="modal" id="modal"><div class="dlg" id="dlg"></div></div>
+
+<script type="module">
+const SLOTS=[["08:30","10:00"],["10:15","11:45"],["12:00","13:30"],["14:30","16:00"],["16:15","17:45"],["18:00","19:30"]];
+const DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const C={
+  PM:{n:"Product Management",code:"MK-218",cr:3,ph:"full",c:"#2a78d6",
+    prof:"Prof. Prashant Mishra (CC) · Mr. Vishal Haria (VF)",room:"Amphi East-150",
+    sessions:"20 sessions in 5 two-day visits",
+    ev:[["3 quizzes (pre-announced, closed-book, 30 min each)",30],["Group project (sessions 19–20, 29 Jan)",30],["End-term: objective closed-book + subjective open-book, 40 min each",30],["Class participation",10]],
+    topics:["PM role, vision & portfolio strategy (Vikatan, Amul)","Customer discovery & JTBD (IDEO)","MVP & product-market fit (Dropbox)","Roadmaps, prioritisation & agile (Spotify)","Pricing & go-to-market (Paytm)","Metrics, experimentation & growth loops (HUL, Booking.com)","Platforms, India Stack/UPI/ONDC, designing for Bharat (Flipkart, PhonePe, Meesho)","AI/GenAI product management (GitHub Copilot)","Ethics, DPDP & product leadership; traditional vs digital PM (Nestlé, Spotify, Jio)"]},
+  DBB:{n:"Decoding the Black-Box: Responsible AI & Future Tech Strategies",short:"Decoding the Black-Box",code:"MI-296",cr:3,ph:"full",c:"#7b4fd6",
+    prof:"Prof. Rahul Kumar (MIS)",room:"N-22",sessions:"20 sessions",
+    ev:[["Quiz (individual)",30],["Assignment (group)",20],["White paper submissions (group)",50]],
+    pre:"Prerequisite: Statistics for Management. Recommended book: Responsible AI: Implementing Ethical and Unbiased Algorithms (Springer, 2021).",
+    topics:["Responsible AI, data quality & governance","Explainability, bias–variance, fairness & proxy features","Model accountability, regularisation & elastic nets (Kaggle concrete dataset)","Information gain, calibration & fairness metrics","Accessibility, inclusivity & democratisation of AI","AI + cloud, AR/VR, metaverse, digital twins","Governance of emerging tech; industry talks in sessions 2 & 12"],
+    flag:"The outline in your folder is the 2025-26 version, so sessions and weights may change."},
+  IBH:{n:"Indian Business History",code:"PP-265",cr:3,ph:"full",c:"#b8742a",
+    prof:"Prof. Rajesh Bhattacharya (CC, 10 sessions) · Prof. Raj Sekhar Basu (VF, 10 sessions)",room:"L-51",sessions:"20 sessions",
+    ev:[["Mid-term exam (in-class, closed book)",40],["Group project presentation & report",40],["Class participation",20]],
+    topics:["Great divergence, institutions & growth","Colonial economy, the tribute & deindustrialisation","Rise of modern industry: Bombay, Calcutta, Ahmedabad","Land settlements & reforms vs East Asia","Planning, the Bombay Plan & the Nehru era","Agency houses & the managing agency system","Case studies: Scindia Shipping, Tata Steel","Parsis, Marwaris, Chettiars & the bazaar economy","FICCI & politics; licence raj to 1991","Project presentations in sessions 18–20"]},
+  GPE:{n:"Global Political Economy of the 21st Century",short:"Global Political Economy",code:"PP/EC-266",cr:3,ph:"full",c:"#1f9a6e",
+    prof:"Prof. Biju Paul Abraham (CC, 9 sessions) · Prof. Partha Ray (VF, 11 sessions)",room:"N-22",sessions:"20 sessions",
+    ev:[["Mid-term exam",50],["End-term exam",50]],
+    pre:"Textbook: O'Brien & Williams, Global Political Economy: Evolution and Dynamics (7th ed., 2024). Readings are on Courseweb.",
+    topics:["Globalisation, Covid & the trade war","US economy & changing global role","Euro-area crisis, EU, Brexit, UK/Germany/France","China's rise & US–China relations","Japan's economy & security","Russia, Ukraine & the CIS","MENA politics & oil economics","India & its neighbours; India as a growth pole","Nationalism; the political economy of AI & the tech war"]},
+  CYB:{n:"Cybersecurity for Business",code:"MI-288",cr:1.5,ph:"pre",c:"#d6455b",
+    prof:"Prof. Anik Mukherjee",room:"N-22",sessions:"10 sessions",
+    ev:[["Class discussion",20],["Assignment",40],["Final exam (held in mid-term week, 4–8 Jan)",40]],
+    topics:["Cyber attacks & threat actors","Breach cases: Target, University of Calgary","Countermeasures: authentication & authorisation","HBR cyber-attack simulation (session 4)","Defence in depth, zero trust & VPNs","IoT, cloud & OT security","Guest lecture (session 8)","Cyber threats in banking","Governance: NIST, cyber law, Aadhaar, ethics"]},
+  BLK:{n:"Blockchain and Its Implications",short:"Blockchain & Its Implications",code:"MI-280",cr:1.5,ph:"post",c:"#0f8fa8",
+    prof:"Prof. Anik Mukherjee",room:"N-22",sessions:"10 sessions",
+    ev:[["Group analyses of 2 cases",20],["Assignment (group)",20],["Report & presentation (group)",30],["Written exam (individual)",30]],
+    pre:"Recommended: Tapscott, Blockchain Revolution; Narayanan et al., Bitcoin and Cryptocurrency Technologies.",
+    topics:["Intro & Bitcoin basics","Ethereum & Hyperledger","Financial services: HSBC, Ripple","Workshop: conceiving a blockchain project (session 6)","Supply chain: Maersk, Walmart","Guest lecture (session 8)","Group presentations (sessions 9–10)"]},
+  GEN:{n:"Generative AI in Action",code:"MI-301",cr:1.5,ph:"post",c:"#c2449a",
+    prof:"Prof. Soumyakanti Chakraborty",room:"L-4",sessions:"10 sessions",
+    ev:[["Group assignments (4 × 15)",60],["End-term exam",40]],
+    pre:"You'll use Google Colab. Recommended: Mollick's Co-Intelligence, Iansiti & Lakhani's Competing in the Age of AI, Human + Machine, and the HBR Guide to GenAI for Managers.",
+    topics:["Foundations of GenAI & LLMs","AI & data value chains","Retrieval-augmented generation (RAG)","Adoption & the productivity J-curve","Digital twins","Agentic AI & agentic workflow design","AI evals & responsible governance","Future of AI & work"]},
+  MEM:{n:"Media & Entertainment Marketing",short:"Media & Entertainment Mktg",code:"MK-273",cr:1.5,ph:"post",c:"#d2861b",
+    prof:"Prof. Chandradeep (CD) Mitra (VF), Founder-CEO, PipalMajik · Prof. Koushiki Choudhury listed as CC on the schedule",room:"L-51",sessions:"Post-mid term",
+    ev:[["Class participation",10],["2 announced quizzes",30],["Individual assignment",30],["Group assignment",30]],
+    pre:"Prerequisite: Marketing Management (MK101). Recommended: Kohli-Khandekar, The Indian Media Business; FICCI-EY M&E report.",
+    topics:["Business models & value chains of M&E","Consumer behaviour in M&E","Marketing of vs. marketing through media","POET framework of media types","Tech disruption in M&E","Celebrity endorsements, sponsorships, product placement, content marketing","Nation branding & soft power","Future trends"]}
+};
+// weekly slots: [course, dayIndex, slotIndex]
+const S=[["BLK",0,1],["CYB",0,2],["MEM",0,2],["MEM",0,5],["GEN",1,1],["DBB",1,2],["BLK",2,1],["CYB",2,2],["IBH",2,5],["GEN",3,1],["DBB",3,2],["PM",3,4],["PM",3,5],["PM",4,1],["PM",4,2],["IBH",5,3],["GPE",5,4],["GPE",6,2]];
+// PM dated sessions: date -> [[slot, session#, topic]]
+const PMT=["Role, scope & operating models","Vision, strategy, portfolio & lifecycle","Customer discovery & JTBD","Value proposition, MVP & PMF","Prioritisation, roadmaps & agile","Pricing, monetisation & GTM","Metrics & North Star","Experimentation & causal decisions","Product-led growth & retention","Platforms & network effects","India Stack, UPI & ONDC","Designing for Bharat & super-apps","AI/GenAI product management","Quality, reliability & CX","Ethics, privacy & regulation","Product leadership & execution","Traditional vs digital PM","Lifecycle, renewal & future of PM","Group project","Group project"];
+const PMDATES={"2026-12-10":[1,2],"2026-12-11":[3,4],"2026-12-17":[5,6],"2026-12-18":[7,8],"2027-01-14":[9,10],"2027-01-15":[11,12],"2027-01-21":[13,14],"2027-01-22":[15,16],"2027-01-28":[17,18],"2027-01-29":[19,20]};
+
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const D=(s)=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const fmt=d=>d.toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+const START=D("2026-11-30");
+const WEEKS=[];for(let i=0;i<13;i++)WEEKS.push(addDays(START,7*i));
+
+function status(d){
+  const s=iso(d);
+  if(s<"2026-11-30")return{k:"none",t:"Before term"};
+  if(s<="2027-01-03")return{k:"pre"};
+  if(s<="2027-01-08")return{k:"off",t:"Mid-term exams"};
+  if(s<="2027-01-10")return{k:"off",t:"No classes"};
+  if(s>="2027-02-05"&&s<="2027-02-12")return{k:"off",t:"Final placements"};
+  if(s<="2027-02-21")return{k:"post"};
+  if(s<="2027-02-26")return{k:"off",t:"End-term exams"};
+  return{k:"none",t:"Term over"};
+}
+function classesOn(d){
+  const st=status(d);if(st.k!=="pre"&&st.k!=="post")return null;
+  const di=(d.getDay()+6)%7, out=[];
+  S.filter(s=>s[1]===di).forEach(s=>{
+    const c=C[s[0]];
+    if(s[0]==="PM"){
+      const p=PMDATES[iso(d)];if(!p)return;
+      const idx=(di===3?(s[2]===4?0:1):(s[2]===1?0:1));
+      const n=p[idx];out.push({k:"PM",slot:s[2],extra:`S${n} · ${PMT[n-1]}`});return;
+    }
+    if(c.ph==="full"||c.ph===st.k)out.push({k:s[0],slot:s[2]});
+  });
+  return out;
+}
+// ---- schedule changes (reschedule / cancel / extra)
+let CH=[];
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const slotOf=t=>{let i=0;SLOTS.forEach((s,j)=>{if(t>=s[0])i=j});return i};
+const dayFmt=s=>D(s).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+const isDate=s=>typeof s==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s);
+const isTime=s=>typeof s==="string"&&/^\d{2}:\d{2}$/.test(s);
+function clean(id,x){
+  if(!x||!C[x.course]||!["cancel","move","extra"].includes(x.type))return null;
+  const o={id:String(id),type:x.type,course:x.course,note:String(x.note||"").slice(0,200),room:String(x.room||"").slice(0,60),label:String(x.label||"").slice(0,120)};
+  if(x.type!=="extra"){if(!isDate(x.date)||!(x.slot>=0&&x.slot<6))return null;o.date=x.date;o.slot=+x.slot}
+  if(x.type!=="cancel"){if(!isDate(x.newDate)||!isTime(x.newTime))return null;o.newDate=x.newDate;o.newTime=x.newTime}
+  return o;
+}
+function eventsOn(d){
+  const ds=iso(d), base=classesOn(d), out=[];
+  (base||[]).forEach(o=>{
+    o.date=ds;
+    const c=CH.find(x=>x.type!=="extra"&&x.course===o.k&&x.date===ds&&x.slot===o.slot);
+    if(!c)out.push(o);
+    else if(c.type==="cancel")out.push(Object.assign(o,{cancelled:c}));
+    else if(c.newDate!==ds)out.push(Object.assign(o,{movedAway:c}));
+  });
+  CH.filter(x=>x.type!=="cancel"&&x.newDate===ds).forEach(x=>{
+    out.push({k:x.course,slot:slotOf(x.newTime),date:ds,time:x.newTime,room:x.room,change:x,extra:x.label});
+  });
+  if(!base&&!out.length)return null;
+  return out;
+}
+function card(o,showPhase){
+  const c=C[o.k];
+  const tag=showPhase&&c.ph!=="full"?`<em class="tag">${c.ph==="pre"?"Pre-Mid":"Post-Mid"}</em>`:"";
+  let cls="cls",info="";
+  const ch=o.change||o.cancelled||o.movedAway;
+  if(o.cancelled){cls+=" cx";info=`<span class="chip">Cancelled</span>`}
+  else if(o.movedAway){cls+=" cx";info=`<i>→ Moved to ${esc(dayFmt(o.movedAway.newDate))}, ${esc(o.movedAway.newTime)}</i>`}
+  else if(o.change){cls+=" mv";const x=o.change;
+    info=x.type==="extra"?`<span class="chip">Extra class</span>`:`<span class="chip">Rescheduled</span>${x.date!==o.date?`<i>from ${esc(dayFmt(x.date))}, ${SLOTS[x.slot][0]}</i>`:""}`}
+  const std=!o.time||SLOTS.some(s=>s[0]===o.time);
+  const room=esc(o.room||c.room);
+  const note=ch&&ch.note?`<i>“${esc(ch.note)}”</i>`:"";
+  const attrs=o.date?` data-date="${o.date}" data-slot="${o.slot}"${ch?` data-cid="${esc(ch.id)}"`:""}`:"";
+  return `<div class="${cls}" style="--c:${c.c}" data-k="${o.k}"${attrs}><b>${c.short||c.n}</b><span>${std?"":esc(o.time)+" · "}${room}</span>${o.extra?`<i>${esc(o.extra)}</i>`:""}${info}${note}${tag}</div>`;
+}
+function gridHTML(rows,todayIdx){ // rows: [{label,sub,items|null,offText}]
+  let h=`<div class="hd"></div>`+SLOTS.map(t=>`<div class="hd">${t[0]}<small>– ${t[1]}</small></div>`).join("");
+  rows.forEach((r,di)=>{
+    h+=`<div class="day${di===todayIdx?" today":""}">${r.label}${r.sub?`<small>${r.sub}</small>`:""}</div>`;
+    SLOTS.forEach((_,si)=>{
+      if(r.items===null){h+=`<div class="off">${si===0?r.offText:""}</div>`;return;}
+      const here=r.items.filter(o=>o.slot===si);
+      h+=`<div class="${here.length?"":"cell"}">${here.map(o=>card(o,r.phase)).join('<div style="height:6px"></div>')}</div>`;
+    });
+  });
+  return h;
+}
+function listHTML(rows){
+  return rows.map(r=>{
+    let body;
+    if(r.items===null)body=`<div class="free">${r.offText}</div>`;
+    else if(!r.items.length)body=`<div class="free">No classes</div>`;
+    else body=r.items.slice().sort((a,b)=>a.slot-b.slot).map(o=>`<div class="litem"><div class="t">${SLOTS[o.slot][0]} – ${SLOTS[o.slot][1]}</div>${card(o,r.phase)}</div>`).join("");
+    return `<div class="lday"><h3>${r.full}${r.sub?` · ${r.sub}`:""}</h3>${body}</div>`;
+  }).join("");
+}
+
+// ---- week view
+let wi=0;
+function currentWeekIdx(){
+  const t=new Date();let i=WEEKS.findIndex(w=>t<addDays(w,7));
+  return i<0?WEEKS.length-1:i;
+}
+function renderWeek(){
+  const w=WEEKS[wi], today=iso(new Date());
+  document.getElementById("wklabel").textContent=`Week ${wi+1} · ${fmt(w)} – ${fmt(addDays(w,6))}`;
+  document.getElementById("prev").disabled=wi===0;
+  document.getElementById("next").disabled=wi===WEEKS.length-1;
+  document.getElementById("wksel").value=wi;
+  let todayIdx=-1;
+  const rows=DAYS.map((d,i)=>{
+    const dt=addDays(w,i);if(iso(dt)===today)todayIdx=i;
+    const it=eventsOn(dt);
+    return{label:d.slice(0,3),full:d,sub:fmt(dt),items:it,offText:status(dt).t||"",phase:false};
+  });
+  const notes=[...new Set(rows.filter(r=>r.items===null).map(r=>r.offText))];
+  const pmWeek=rows.some(r=>r.items&&r.items.some(o=>o.k==="PM"));
+  let banner="";
+  if(notes.length)banner+=`<div class="banner">${notes.join(" · ")}${notes.includes("Mid-term exams")?" — Cybersecurity final (40%), Indian Business History mid-term (40%), Global Political Economy mid-term (50%)":""}${notes.includes("End-term exams")?" — see the Exams tab for which courses have end-terms":""}</div>`;
+  if(pmWeek)banner+=`<div class="banner" style="background:color-mix(in srgb,#2a78d6 12%,var(--card));color:var(--ink)">Product Management visit this week</div>`;
+  document.getElementById("wkbanner").innerHTML=banner;
+  const all=rows.flatMap(r=>(r.items||[]).filter(o=>!o.cancelled&&!o.movedAway));
+  const free=rows.filter(r=>!(r.items||[]).some(o=>!o.cancelled&&!o.movedAway)).length;
+  document.getElementById("wkstats").innerHTML=all.length?`<div class="st"><b>${all.length}</b><span>sessions this week</span></div><div class="st"><b>${(all.length*1.5).toFixed(1)} h</b><span>class time</span></div><div class="st"><b>${free}</b><span>class-free days</span></div>`:"";
+  document.getElementById("wkgrid").innerHTML=gridHTML(rows,todayIdx);
+  document.getElementById("wklist").innerHTML=listHTML(rows);
+}
+const sel=document.getElementById("wksel");
+sel.innerHTML=WEEKS.map((w,i)=>`<option value="${i}">Week ${i+1}: ${fmt(w)}</option>`).join("");
+sel.onchange=()=>{wi=+sel.value;renderWeek()};
+document.getElementById("prev").onclick=()=>{if(wi>0){wi--;renderWeek()}};
+document.getElementById("next").onclick=()=>{if(wi<WEEKS.length-1){wi++;renderWeek()}};
+document.getElementById("thisweek").onclick=()=>{wi=currentWeekIdx();renderWeek()};
+
+// ---- typical view
+let ph="pre";
+function renderTypical(){
+  document.querySelectorAll("#seg button").forEach(b=>b.classList.toggle("on",b.dataset.v===ph));
+  const rows=DAYS.map((d,i)=>({label:d.slice(0,3),full:d,phase:false,items:S.filter(s=>s[1]===i&&(C[s[0]].ph==="full"||C[s[0]].ph===ph)).map(s=>({k:s[0],slot:s[2],extra:s[0]==="PM"?"Visit weeks only":""}))}));
+  document.getElementById("tygrid").innerHTML=gridHTML(rows,-1);
+  document.getElementById("tylist").innerHTML=listHTML(rows);
+}
+document.getElementById("seg").onclick=e=>{if(e.target.dataset.v){ph=e.target.dataset.v;renderTypical()}};
+
+// ---- courses
+const phLabel=p=>p==="full"?"Full term":p==="pre"?"Pre-Mid Term":"Post-Mid Term";
+document.getElementById("courses").innerHTML=Object.entries(C).map(([k,c])=>{
+  const when=k==="PM"?"Thu 16:15 & 18:00, Fri 10:15 & 12:00 on visit dates":S.filter(s=>s[0]===k).map(s=>`${DAYS[s[1]].slice(0,3)} ${SLOTS[s[2]][0]}`).join(", ");
+  return `<div class="cc" id="c-${k}" style="--c:${c.c}">
+    <h3>${c.n}</h3>
+    <div class="meta">${c.code} · ${c.cr} credits · ${phLabel(c.ph)} · ${c.sessions}</div>
+    <div class="meta">${c.prof}</div>
+    <div class="meta">${when} · ${c.room}</div>
+    <div class="k">Evaluation</div>
+    <div class="ev">${c.ev.map(e=>`<div class="evr"><span>${e[0]}</span><b style="text-align:right">${e[1]}%</b><div class="evb"><div style="width:${e[1]}%"></div></div></div>`).join("")}</div>
+    ${c.pre?`<div class="meta" style="margin-top:10px">${c.pre}</div>`:""}
+    <details><summary>What's covered</summary><ul>${c.topics.map(t=>`<li>${t}</li>`).join("")}</ul></details>
+    ${c.flag?`<div class="flag">${c.flag}</div>`:""}
+  </div>`;
+}).join("");
+
+// ---- assessments
+const A={
+  CYB:["Final exam 40%","—","Assignment 40%, class discussion 20%"],
+  IBH:["In-class closed-book exam 40%","—","Group project & presentation 40% (sessions 18–20), CP 20%"],
+  GPE:["Mid-term 50%","End-term 50%","—"],
+  PM:["—","End-term 30% (objective + subjective)","3 quizzes 30%, group project 30% (29 Jan), CP 10%"],
+  GEN:["—","End-term 40%","4 group assignments 60%"],
+  BLK:["—","Written exam 30% (individual)","Case analyses 20%, assignment 20%, report & presentation 30%"],
+  DBB:["—","—","Quiz 30%, group assignment 20%, group white papers 50%"],
+  MEM:["—","—","2 quizzes 30%, individual assignment 30%, group assignment 30%, CP 10%"]
+};
+document.getElementById("assessrows").innerHTML=Object.entries(A).map(([k,a])=>`<tr style="--c:${C[k].c}"><td><span class="dot"></span>${C[k].short||C[k].n}</td><td>${a[0]}</td><td>${a[1]}</td><td>${a[2]}</td></tr>`).join("");
+
+// ---- tabs & clicks
+let tab="week";
+function showTab(t){
+  tab=t;document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+t));
+  try{localStorage.setItem("tt-tab",t)}catch(e){}
+}
+document.getElementById("tabs").onclick=e=>{if(e.target.dataset.t)showTab(e.target.dataset.t)};
+function openCourse(k){
+  closeDlg();showTab("courses");
+  const el=document.getElementById("c-"+k);
+  if(el){el.scrollIntoView({behavior:"smooth",block:"start"});const d=el.querySelector("details");if(d)d.open=true}
+}
+
+// ---- storage: Firebase (synced, sign-in to edit), else this device only.
+// A copy of the latest changes is always kept on the device, so the timetable works offline.
+const FBV="10.14.1",FBURL=`https://www.gstatic.com/firebasejs/${FBV}/`;
+let fb=null,mode="local",canWrite=false,user=null,fromCache=true,pendingW=false,lastErr="",errTimer=null;
+const LS="tt-changes";
+function loadLocal(){try{const a=JSON.parse(localStorage.getItem(LS)||"[]");CH=a.map(x=>clean(x.id,x)).filter(Boolean)}catch(e){CH=[]}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(CH))}catch(e){}}
+function setSync(t,bad){const el=document.getElementById("sync");el.className="sync"+(bad?" bad":"");el.innerHTML=t}
+function showErr(t){lastErr=t;clearTimeout(errTimer);errTimer=setTimeout(()=>{lastErr="";updateSync()},10000);updateSync()}
+function updateSync(){
+  if(mode!=="cloud")return;
+  const auth=user?` · <span>${esc(user.email||"Signed in")}</span> · <button class="lnk" data-auth="out">Sign out</button>`:` · <button class="lnk" data-auth="in">Sign in to edit</button>`;
+  if(lastErr)return setSync(esc(lastErr)+auth,true);
+  let t;
+  if(!navigator.onLine)t=pendingW?"Offline. Your changes will sync when you're back online":"Offline. Showing your last synced schedule";
+  else if(pendingW)t="Saving…";
+  else if(fromCache)t="Connecting…";
+  else t="Synced across your devices";
+  setSync(esc(t)+auth);
+}
+function fbErr(e){
+  const c=e&&e.code||"";
+  if(c==="permission-denied")return"Couldn't save: this account isn't allowed to edit. Check the UID in your Firestore rules.";
+  return"Couldn't save. Try again.";
+}
+async function putChange(o){
+  const body=Object.assign({},o);delete body.id;
+  if(mode==="cloud"){
+    if(!user)throw{code:"auth"};
+    // Firestore applies the change on this device straight away and syncs it in the background
+    // (also offline), so the dialog doesn't wait for the server.
+    fb.F.setDoc(fb.F.doc(fb.col,o.id),body).catch(e=>showErr(fbErr(e)));
+    return;
+  }
+  CH=CH.filter(x=>x.id!==o.id).concat([o]);saveLocal();renderAll();
+}
+async function delChange(id){
+  if(mode==="cloud"){
+    if(!user)throw{code:"auth"};
+    fb.F.deleteDoc(fb.F.doc(fb.col,id)).catch(e=>showErr(fbErr(e)));
+    return;
+  }
+  CH=CH.filter(x=>x.id!==id);saveLocal();renderAll();
+}
+async function initStore(){
+  loadLocal();renderAll();
+  let cfg=null;
+  try{cfg=(await import("./firebase-config.js")).firebaseConfig}catch(e){}
+  if(!cfg||!cfg.apiKey||/PASTE/i.test(cfg.apiKey)){
+    canWrite=true;renderAll();
+    setSync("Saved on this device only (cloud sync isn't set up yet, see SETUP guide)");return;
+  }
+  setSync(navigator.onLine?"Connecting…":"Offline. Showing your last synced schedule");
+  try{
+    const [A,F,U]=await Promise.all([import(FBURL+"firebase-app.js"),import(FBURL+"firebase-firestore.js"),import(FBURL+"firebase-auth.js")]);
+    const app=A.initializeApp(cfg);
+    let fs;
+    try{fs=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}
+    catch(e){fs=F.getFirestore(app)}
+    fb={F,U,fs,auth:U.getAuth(app),col:F.collection(fs,"changes")};
+  }catch(e){
+    setSync("Offline. Showing the copy saved on this device (view only)");renderAll();return;
+  }
+  mode="cloud";updateSync();
+  fb.U.onAuthStateChanged(fb.auth,u=>{user=u;canWrite=!!u;updateSync();renderAll()});
+  fb.F.onSnapshot(fb.col,{includeMetadataChanges:true},snap=>{
+    CH=snap.docs.map(d=>clean(d.id,d.data())).filter(Boolean);saveLocal();
+    fromCache=snap.metadata.fromCache;pendingW=snap.metadata.hasPendingWrites;
+    updateSync();renderAll();
+  },err=>showErr("Can't reach sync. Showing the copy saved on this device."));
+  addEventListener("online",updateSync);addEventListener("offline",updateSync);
+}
+function signInDlg(){
+  if(!fb)return;
+  pending={};
+  openDlg("var(--ink)",`<h3>Sign in to edit</h3><div class="sub">Only you can change the schedule. You only need to sign in once on each device.</div>
+    <label for="f-email">Email</label><input type="email" id="f-email" autocomplete="username" autocapitalize="off">
+    <label for="f-pass">Password</label><input type="password" id="f-pass" autocomplete="current-password">
+    <div class="err" id="f-err"></div>
+    <div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="signin">Sign in</button></div>`);
+  setTimeout(()=>{const e=document.getElementById("f-email");if(e)e.focus()},50);
+}
+async function doSignIn(){
+  const em=document.getElementById("f-email").value.trim(),pw=document.getElementById("f-pass").value,er=document.getElementById("f-err");
+  if(!em||!pw){er.textContent="Enter your email and password.";return}
+  if(!navigator.onLine){er.textContent="You're offline. Connect to the internet to sign in.";return}
+  const btns=dlg.querySelectorAll("button");btns.forEach(b=>b.disabled=true);
+  try{await fb.U.signInWithEmailAndPassword(fb.auth,em,pw);closeDlg()}
+  catch(e){btns.forEach(b=>b.disabled=false);
+    const c=e&&e.code||"";
+    er.textContent=/invalid-credential|wrong-password|user-not-found|invalid-email/.test(c)?"That email or password isn't right.":c==="auth/too-many-requests"?"Too many tries. Wait a few minutes and try again.":c==="auth/operation-not-allowed"?"Email/Password sign-in isn't turned on in Firebase yet (see SETUP guide, step 2).":"Couldn't sign in. Check your connection and try again."}
+}
+document.getElementById("sync").addEventListener("click",e=>{
+  const a=e.target.dataset&&e.target.dataset.auth;if(!a)return;
+  if(a==="in")signInDlg();
+  else if(a==="out"&&fb)fb.U.signOut(fb.auth);
+});
+
+function describe(x){
+  const c=C[x.course],n=c.short||c.n;
+  if(x.type==="cancel")return[n,`Cancelled · ${dayFmt(x.date)}, ${SLOTS[x.slot][0]}`];
+  if(x.type==="extra")return[n,`Extra class · ${dayFmt(x.newDate)}, ${x.newTime}${x.room?" · "+x.room:""}`];
+  return[n,`${dayFmt(x.date)}, ${SLOTS[x.slot][0]} → ${dayFmt(x.newDate)}, ${x.newTime}${x.room?" · "+x.room:""}`];
+}
+function renderChanges(){
+  const el=document.getElementById("chglist");
+  const list=CH.slice().sort((a,b)=>(a.newDate||a.date).localeCompare(b.newDate||b.date));
+  el.innerHTML=list.length?list.map(x=>{const[d1,d2]=describe(x);return `<div class="r" style="--c:${C[x.course].c}"><div><b>${esc(d1)}</b><small>${esc(d2)}${x.note?" · “"+esc(x.note)+"”":""}</small></div>${canWrite?`<button class="btn" data-undo="${esc(x.id)}">Undo</button>`:""}</div>`}).join(""):`<div class="empty">No changes yet. Tap a class above to reschedule or cancel it.</div>`;
+}
+function renderAll(){renderWeek();renderChanges()}
+
+// ---- dialogs
+const modal=document.getElementById("modal"),dlg=document.getElementById("dlg");
+function openDlg(color,html){dlg.style.setProperty("--c",color);dlg.innerHTML=html;modal.classList.add("on")}
+function closeDlg(){modal.classList.remove("on")}
+modal.addEventListener("click",e=>{if(e.target===modal)closeDlg()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDlg();if(e.key==="Enter"&&e.target.id==="f-pass")doSignIn()});
+const timeOpts=v=>SLOTS.map(s=>`<option value="${s[0]}"${s[0]===v?" selected":""}>${s[0]} – ${s[1]}</option>`).join("")+`<option value="other"${v&&!SLOTS.some(s=>s[0]===v)?" selected":""}>Other time…</option>`;
+function formHTML(o){ // o: {course?,date,time,room,note,courseSelect}
+  const custom=o.time&&!SLOTS.some(s=>s[0]===o.time);
+  return `${o.courseSelect?`<label for="f-course">Course</label><select id="f-course">${Object.entries(C).map(([k,c])=>`<option value="${k}">${esc(c.n)}</option>`).join("")}</select>`:""}
+  <div class="row"><div><label for="f-date">Date</label><input type="date" id="f-date" value="${o.date}" min="2026-11-30" max="2027-02-28"></div>
+  <div><label for="f-slot">Time</label><select id="f-slot">${timeOpts(o.time)}</select></div></div>
+  <div id="f-otherwrap" style="display:${custom?"block":"none"}"><label for="f-time">Start time</label><input type="time" id="f-time" value="${custom?o.time:"20:00"}"></div>
+  <label for="f-room">Room (leave blank to keep usual)</label><input id="f-room" maxlength="60" value="${esc(o.room||"")}">
+  <label for="f-note">Note (optional)</label><input id="f-note" maxlength="200" placeholder="e.g. Make-up for 26 Jan holiday" value="${esc(o.note||"")}">
+  <div class="err" id="f-err"></div>`;
+}
+function readForm(){
+  const date=document.getElementById("f-date").value,slot=document.getElementById("f-slot").value;
+  const time=slot==="other"?document.getElementById("f-time").value:slot;
+  if(!isDate(date))return{err:"Pick a date."};
+  if(!isTime(time))return{err:"Pick a time."};
+  return{newDate:date,newTime:time,room:document.getElementById("f-room").value.trim(),note:document.getElementById("f-note").value.trim()};
+}
+dlg.addEventListener("change",e=>{if(e.target.id==="f-slot")document.getElementById("f-otherwrap").style.display=e.target.value==="other"?"block":"none"});
+const newId=()=>"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let pending=null;
+async function doSave(fn){
+  const btns=dlg.querySelectorAll("button");btns.forEach(b=>b.disabled=true);
+  try{await fn();closeDlg()}
+  catch(e){const er=document.getElementById("f-err")||dlg;btns.forEach(b=>b.disabled=false);
+    if(er.id==="f-err")er.textContent=e&&e.code==="auth"?"Sign in first to make changes.":"Couldn't save. Try again."}
+}
+function classDialog(el){
+  const k=el.dataset.k,c=C[k],date=el.dataset.date,slot=+el.dataset.slot,cid=el.dataset.cid;
+  const x=cid?CH.find(y=>y.id===cid):null;
+  const title=`<h3>${esc(c.n)}</h3>`;
+  if(!canWrite){openDlg(c.c,`${title}<div class="sub">${date?esc(dayFmt(date))+" · "+SLOTS[slot][0]+"–"+SLOTS[slot][1]+" · "+esc(c.room):""}</div><div class="acts">${fb?`<button class="btn pri" data-act="login">Sign in to edit</button>`:""}<button class="btn" data-act="course">Course details</button><button class="btn" data-act="close">Close</button></div>`);pending={k};return}
+  if(x){
+    const[,d2]=describe(x);
+    pending={k,x};
+    openDlg(c.c,`${title}<div class="sub">${esc(d2)}${x.note?"<br>“"+esc(x.note)+"”":""}</div>
+      <div class="acts" style="justify-content:flex-start">${x.type!=="cancel"?`<button class="btn" data-act="edit">Edit</button>`:""}<button class="btn danger" data-act="undo">${x.type==="extra"?"Delete extra class":"Undo — restore original"}</button><button class="btn" data-act="course">Course details</button><button class="btn" data-act="close">Close</button></div>`);
+    return;
+  }
+  const label=(el.querySelector("i")||{}).textContent||"";
+  pending={k,date,slot,label};
+  openDlg(c.c,`${title}<div class="sub">${esc(dayFmt(date))} · ${SLOTS[slot][0]}–${SLOTS[slot][1]} · ${esc(c.room)}</div>
+    <div class="opts"><button class="btn pri" data-act="resched">Reschedule / change room</button><button class="btn danger" data-act="cancel">Cancel this class</button><button class="btn" data-act="course">Course details</button></div>
+    <div id="formwrap"></div>`);
+}
+dlg.addEventListener("click",e=>{
+  const a=e.target.dataset.act;if(!a)return;const p=pending;
+  if(a==="close")return closeDlg();
+  if(a==="login")return signInDlg();
+  if(a==="signin")return doSignIn();
+  if(a==="course")return openCourse(p.k);
+  if(a==="resched"){
+    document.getElementById("formwrap").innerHTML=formHTML({date:p.date,time:SLOTS[p.slot][0]})+`<div class="acts"><button class="btn" data-act="close">Back</button><button class="btn pri" data-act="saveMove">Save</button></div>`;
+    dlg.querySelector(".opts").style.display="none";return;
+  }
+  if(a==="cancel"){
+    document.getElementById("formwrap").innerHTML=`<label for="f-note">Reason (optional)</label><input id="f-note" maxlength="200" placeholder="e.g. Professor travelling"><div class="err" id="f-err"></div><div class="acts"><button class="btn" data-act="close">Back</button><button class="btn pri" data-act="saveCancel">Confirm cancellation</button></div>`;
+    dlg.querySelector(".opts").style.display="none";return;
+  }
+  if(a==="saveCancel")return doSave(()=>putChange({id:newId(),type:"cancel",course:p.k,date:p.date,slot:p.slot,note:document.getElementById("f-note").value.trim(),room:"",label:""}));
+  if(a==="saveMove"){const f=readForm();if(f.err)return document.getElementById("f-err").textContent=f.err;
+    return doSave(()=>putChange(Object.assign({id:newId(),type:"move",course:p.k,date:p.date,slot:p.slot,label:p.label},f)))}
+  if(a==="undo")return doSave(()=>delChange(p.x.id));
+  if(a==="edit"){
+    const x=p.x;
+    dlg.querySelector(".acts").outerHTML=formHTML({date:x.newDate,time:x.newTime,room:x.room,note:x.note})+`<div class="acts"><button class="btn" data-act="close">Back</button><button class="btn pri" data-act="saveEdit">Save</button></div>`;return;
+  }
+  if(a==="saveEdit"){const f=readForm();if(f.err)return document.getElementById("f-err").textContent=f.err;
+    return doSave(()=>putChange(Object.assign({},p.x,f)))}
+  if(a==="saveExtra"){const f=readForm();if(f.err)return document.getElementById("f-err").textContent=f.err;
+    const k=document.getElementById("f-course").value;
+    return doSave(()=>putChange(Object.assign({id:newId(),type:"extra",course:k,label:""},f)))}
+});
+document.getElementById("addbtn").onclick=()=>{
+  if(!canWrite){if(fb)signInDlg();return}
+  const w=WEEKS[wi],t=iso(new Date()),d=(t>=iso(w)&&t<=iso(addDays(w,6)))?t:iso(w);
+  pending={};
+  openDlg("var(--ink)",`<h3>Add a class</h3><div class="sub">For a make-up session, extra lecture or guest session.</div>${formHTML({date:d,time:SLOTS[0][0],courseSelect:true})}<div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="saveExtra">Add class</button></div>`);
+};
+document.getElementById("chglist").addEventListener("click",e=>{
+  const id=e.target.dataset.undo;if(!id)return;e.target.disabled=true;
+  delChange(id).catch(()=>{e.target.disabled=false});
+});
+document.addEventListener("click",e=>{
+  const c=e.target.closest(".cls");if(!c||dlg.contains(c))return;
+  if(c.dataset.date)classDialog(c);else openCourse(c.dataset.k);
+});
+try{const t=localStorage.getItem("tt-tab");if(t)tab=t}catch(e){}
+wi=currentWeekIdx();
+renderTypical();showTab(tab);
+initStore();
+
+// ---- installable app: offline support + install button
+if("serviceWorker" in navigator&&location.protocol!=="file:"){
+  addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+}
+let installEvt=null;const ib=document.getElementById("installbtn");
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;ib.style.display="inline-block"});
+ib.onclick=async()=>{if(!installEvt)return;installEvt.prompt();await installEvt.userChoice.catch(()=>{});installEvt=null;ib.style.display="none"};
+addEventListener("appinstalled",()=>{ib.style.display="none"});
+</script>
+</body>
+</html>
